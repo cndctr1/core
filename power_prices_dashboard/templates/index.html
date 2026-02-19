@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Power Prices Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="logo">
+                    <span class="logo-icon">&#9889;</span>
+                    US Power Prices
+                </h1>
+                <span class="subtitle">Real-Time Wholesale Electricity Market Dashboard</span>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator" id="status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Loading...</span>
+                </div>
+                <div class="last-updated" id="lastUpdated"></div>
+            </div>
+        </header>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar" id="summaryBar">
+            <div class="summary-card">
+                <div class="summary-label">National Avg Price</div>
+                <div class="summary-value" id="avgPrice">--</div>
+                <div class="summary-unit">$/MWh</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Demand</div>
+                <div class="summary-value" id="totalDemand">--</div>
+                <div class="summary-unit">GW</div>
+            </div>
+            <div class="summary-card highlight-green">
+                <div class="summary-label">Lowest Price</div>
+                <div class="summary-value" id="minPrice">--</div>
+                <div class="summary-unit" id="cheapestRegion">--</div>
+            </div>
+            <div class="summary-card highlight-red">
+                <div class="summary-label">Highest Price</div>
+                <div class="summary-value" id="maxPrice">--</div>
+                <div class="summary-unit" id="expensiveRegion">--</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Active Regions</div>
+                <div class="summary-value" id="totalRegions">--</div>
+                <div class="summary-unit">ISO/RTOs</div>
+            </div>
+        </div>
+
+        <!-- Demo Banner -->
+        <div class="demo-banner" id="demoBanner" style="display:none;">
+            <span class="demo-icon">&#9432;</span>
+            <span>Demo Mode - Set <code>EIA_API_KEY</code> environment variable for live data.
+            Get a free key at <a href="https://www.eia.gov/opendata/register.php" target="_blank">eia.gov/opendata</a></span>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Map Section -->
+            <div class="map-section">
+                <div class="section-header">
+                    <h2>Regional Price Map</h2>
+                    <div class="legend">
+                        <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>&lt;$30</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#eab308"></span>$30-50</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#f97316"></span>$50-75</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>&gt;$75</span>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <svg id="usMap" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet">
+                        <!-- US outline will be drawn by JS -->
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Region Cards Grid -->
+            <div class="section-header">
+                <h2>Region Details</h2>
+                <div class="sort-controls">
+                    <button class="sort-btn active" data-sort="price">Sort by Price</button>
+                    <button class="sort-btn" data-sort="demand">Sort by Demand</button>
+                    <button class="sort-btn" data-sort="name">Sort by Name</button>
+                </div>
+            </div>
+            <div class="regions-grid" id="regionsGrid">
+                <!-- Region cards will be populated by JS -->
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="section-header">
+                        <h2>24-Hour Price Trends</h2>
+                    </div>
+                    <canvas id="priceChart" width="800" height="300"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="section-header">
+                        <h2>Demand vs Generation</h2>
+                    </div>
+                    <canvas id="demandChart" width="800" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Modal -->
+        <div class="modal-overlay" id="modalOverlay" style="display:none;">
+            <div class="modal" id="regionModal">
+                <button class="modal-close" id="modalClose">&times;</button>
+                <div class="modal-header" id="modalHeader">
+                    <h2 id="modalTitle">Region Details</h2>
+                    <span class="modal-subtitle" id="modalSubtitle"></span>
+                </div>
+                <div class="modal-body" id="modalBody"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Data sourced from <a href="https://www.eia.gov/opendata/" target="_blank">U.S. Energy Information Administration (EIA)</a>
+            &middot; Prices are estimated wholesale rates in $/MWh
+            &middot; Auto-refreshes every <span id="refreshInterval">5</span> minutes</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        const REFRESH_INTERVAL = {{REFRESH_INTERVAL}} * 1000;
+        document.getElementById('refreshInterval').textContent = Math.round({{REFRESH_INTERVAL}} / 60);
+        initDashboard();
+    </script>
+</body>
+</html>
