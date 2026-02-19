@@ -1,0 +1,9 @@
+{
+  "domain": "thermostat_control",
+  "name": "Thermostat Control API",
+  "codeowners": [],
+  "dependencies": ["http", "climate"],
+  "documentation": "https://www.home-assistant.io/integrations/thermostat_control",
+  "integration_type": "system",
+  "quality_scale": "internal"
+}
