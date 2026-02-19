@@ -19,6 +19,7 @@ from __future__ import annotations
 from asyncio import shield
 from http import HTTPStatus
 import logging
+from pathlib import Path
 from typing import Any
 
 from aiohttp import web
@@ -45,7 +46,8 @@ from homeassistant.components.climate.const import (
     SERVICE_SET_PRESET_MODE,
     SERVICE_SET_TEMPERATURE,
 )
-from homeassistant.components.http import KEY_HASS, HomeAssistantView
+from homeassistant.components.http import KEY_HASS, HomeAssistantView, StaticPathConfig
+from homeassistant.components import panel_custom
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_FRIENDLY_NAME,
@@ -69,13 +71,17 @@ from .const import (
     URL_API_THERMOSTAT_TURN_ON,
 )
 
+FRONTEND_DIR = Path(__file__).parent / "frontend"
+URL_STATIC = "/thermostat_control_static"
+
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the thermostat control API views."""
+    """Register the thermostat control API views and frontend panel."""
+    # Register API views
     hass.http.register_view(ThermostatListView)
     hass.http.register_view(ThermostatStateView)
     hass.http.register_view(ThermostatTemperatureView)
@@ -84,6 +90,23 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.http.register_view(ThermostatPresetView)
     hass.http.register_view(ThermostatTurnOnView)
     hass.http.register_view(ThermostatTurnOffView)
+
+    # Register frontend panel
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(URL_STATIC, str(FRONTEND_DIR), cache_headers=False)]
+    )
+
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path="thermostat",
+        webcomponent_name="thermostat-panel",
+        sidebar_title="Thermostats",
+        sidebar_icon="mdi:thermostat",
+        module_url=f"{URL_STATIC}/thermostat-panel.js",
+        embed_iframe=False,
+        require_admin=False,
+    )
+
     return True
 
 

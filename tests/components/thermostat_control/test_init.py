@@ -26,6 +26,7 @@ from homeassistant.components.climate.const import (
     DOMAIN as CLIMATE_DOMAIN,
     HVACAction,
 )
+from homeassistant.components.frontend import DATA_PANELS
 from homeassistant.const import ATTR_FRIENDLY_NAME, ATTR_TEMPERATURE
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
@@ -465,3 +466,31 @@ class TestThermostatTurnOffView:
             "/api/thermostat/climate.nonexistent/turn_off",
         )
         assert resp.status == HTTPStatus.NOT_FOUND
+
+
+class TestFrontendPanel:
+    """Tests for the thermostat frontend panel registration."""
+
+    async def test_panel_registered(
+        self, hass: HomeAssistant, api_client: TestClient
+    ) -> None:
+        """Test that the thermostat panel is registered in the frontend."""
+        panels = hass.data[DATA_PANELS]
+        assert "thermostat" in panels
+        panel = panels["thermostat"]
+        assert panel.component_name == "custom"
+        assert panel.sidebar_title == "Thermostats"
+        assert panel.sidebar_icon == "mdi:thermostat"
+        assert panel.require_admin is False
+
+    async def test_panel_static_js_served(
+        self, hass: HomeAssistant, api_client: TestClient
+    ) -> None:
+        """Test that the panel JS file is accessible via HTTP."""
+        resp = await api_client.get(
+            "/thermostat_control_static/thermostat-panel.js"
+        )
+        assert resp.status == HTTPStatus.OK
+        body = await resp.text()
+        assert "thermostat-panel" in body
+        assert "customElements.define" in body
